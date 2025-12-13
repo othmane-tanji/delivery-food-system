@@ -15,6 +15,7 @@ public class Order {
     private Long id;
 
     private Long restaurantId;
+    private Long userId; // Customer who placed the order
     private String customerName;
-    private String status; // CREATED, IN_DELIVERY, DELIVERED
+    private String status; // PENDING, ACCEPTED, REJECTED, IN_DELIVERY, DELIVERED
 }

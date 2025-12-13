@@ -6,6 +6,8 @@ import net.othmanetanji.orderservice.entities.Order;
 import net.othmanetanji.orderservice.services.OrderService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/orders")
 @RequiredArgsConstructor
@@ -23,5 +25,23 @@ public class OrderController {
     @GetMapping("/{id}")
     public Order getById(@PathVariable Long id) {
         return orderService.getOrder(id);
+    }
+
+    // ➤ Récupérer toutes les commandes (Admin)
+    @GetMapping
+    public List<Order> getAllOrders() {
+        return orderService.getAllOrders();
+    }
+
+    // ➤ Récupérer les commandes d'un utilisateur
+    @GetMapping("/user/{userId}")
+    public List<Order> getOrdersByUser(@PathVariable Long userId) {
+        return orderService.getOrdersByUserId(userId);
+    }
+
+    // ➤ Mettre à jour le statut d'une commande (Admin)
+    @PutMapping("/{id}/status")
+    public Order updateStatus(@PathVariable Long id, @RequestParam String status) {
+        return orderService.updateOrderStatus(id, status);
     }
 }

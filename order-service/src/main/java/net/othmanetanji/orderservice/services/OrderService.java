@@ -35,9 +35,9 @@ public class OrderService {
             }
         }
 
-        // Création de la commande
+        // Création de la commande avec statut PENDING
         Order order = orderRepo.save(
-                new Order(null, request.getRestaurantId(), request.getCustomerName(), "CREATED")
+                new Order(null, request.getRestaurantId(), request.getUserId(), request.getCustomerName(), "PENDING")
         );
 
         // Ajout des items
@@ -50,5 +50,20 @@ public class OrderService {
 
     public Order getOrder(Long id) {
         return orderRepo.findById(id).orElse(null);
+    }
+
+    public List<Order> getAllOrders() {
+        return orderRepo.findAll();
+    }
+
+    public List<Order> getOrdersByUserId(Long userId) {
+        return orderRepo.findByUserId(userId);
+    }
+
+    public Order updateOrderStatus(Long id, String status) {
+        Order order = orderRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setStatus(status);
+        return orderRepo.save(order);
     }
 }
