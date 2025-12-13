@@ -13,14 +13,35 @@ const OrderTracking = ({ orderId }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [orderResponse, deliveryResponse] = await Promise.all([
-          orderApi.getById(orderId),
-          deliveryApi.getById(orderId).catch(() => null),
-        ]);
+        setLoading(true);
+        setError('');
+        
+        // Fetch order first
+        const orderResponse = await orderApi.getById(orderId);
+        if (!orderResponse.data) {
+          setError('Order not found');
+          setOrder(null);
+          return;
+        }
         setOrder(orderResponse.data);
-        setDelivery(deliveryResponse?.data || null);
+        
+        // Try to fetch delivery, but don't fail if it doesn't exist
+        try {
+          const deliveryResponse = await deliveryApi.getById(orderId);
+          if (deliveryResponse?.data) {
+            setDelivery(deliveryResponse.data);
+          } else {
+            setDelivery(null);
+          }
+        } catch (deliveryErr) {
+          // Delivery might not exist yet, that's okay - don't show error
+          console.log('Delivery not found for order:', orderId);
+          setDelivery(null);
+        }
       } catch (err) {
-        setError('Failed to load order details');
+        console.error('Error fetching order:', err);
+        setError(err.response?.data?.message || err.message || 'Failed to load order details');
+        setOrder(null);
       } finally {
         setLoading(false);
       }
@@ -102,9 +123,21 @@ const OrderTracking = ({ orderId }) => {
           <span className="text-sm text-gray-600">Restaurant ID:</span>
           <p className="font-semibold">{order.restaurantId}</p>
         </div>
+        {order.userId && (
+          <div>
+            <span className="text-sm text-gray-600">User ID:</span>
+            <p className="font-semibold">{order.userId}</p>
+          </div>
+        )}
       </div>
 
-      {delivery && <DeliveryStatus delivery={delivery} />}
+      {delivery ? (
+        <DeliveryStatus delivery={delivery} />
+      ) : (
+        <div className="border-t pt-6">
+          <p className="text-sm text-gray-500">Delivery information will be available once the order is accepted.</p>
+        </div>
+      )}
     </div>
   );
 };

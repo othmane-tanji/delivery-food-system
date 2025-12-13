@@ -66,4 +66,8 @@ public class OrderService {
         order.setStatus(status);
         return orderRepo.save(order);
     }
+
+    public List<OrderItem> getOrderItems(Long orderId) {
+        return itemRepo.findByOrderId(orderId);
+    }
 }

@@ -12,14 +12,34 @@ const DeliveryStatus = ({ delivery }) => {
       deliveryApi
         .estimateTime('Restaurant', delivery.currentLocation)
         .then((response) => {
-          setEstimatedTime(response.data);
+          // Handle both string and object responses
+          let timeStr = '';
+          if (typeof response.data === 'string') {
+            try {
+              const parsed = JSON.parse(response.data);
+              timeStr = parsed.estimated || response.data;
+            } catch {
+              timeStr = response.data;
+            }
+          } else if (response.data && typeof response.data === 'object') {
+            timeStr = response.data.estimated || '30 minutes';
+          } else {
+            timeStr = String(response.data || '30 minutes');
+          }
+          setEstimatedTime(timeStr);
         })
-        .catch(() => {
-          setEstimatedTime('Unable to estimate');
+        .catch((err) => {
+          console.error('Failed to get estimated time:', err);
+          // Don't show error, just don't display estimated time
+          setEstimatedTime(null);
         })
         .finally(() => setLoading(false));
     }
   }, [delivery?.currentLocation]);
+
+  if (!delivery) {
+    return null;
+  }
 
   const getStatusSteps = () => {
     const steps = [
@@ -29,7 +49,7 @@ const DeliveryStatus = ({ delivery }) => {
       { status: 'DELIVERED', label: 'Delivered', icon: CheckCircle },
     ];
 
-    const currentIndex = steps.findIndex((s) => s.status === delivery.status);
+    const currentIndex = steps.findIndex((s) => s.status === delivery?.status);
     return steps.map((step, index) => ({
       ...step,
       completed: index <= currentIndex,
@@ -86,7 +106,7 @@ const DeliveryStatus = ({ delivery }) => {
         </div>
       )}
 
-      {estimatedTime && (
+      {estimatedTime && typeof estimatedTime === 'string' && (
         <div className="mt-4 p-3 bg-blue-50 rounded-lg">
           <span className="text-sm text-blue-700">
             Estimated arrival: {estimatedTime}

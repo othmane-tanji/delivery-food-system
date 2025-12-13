@@ -3,6 +3,7 @@ package net.othmanetanji.orderservice.web;
 import lombok.RequiredArgsConstructor;
 import net.othmanetanji.orderservice.dto.CreateOrderRequest;
 import net.othmanetanji.orderservice.entities.Order;
+import net.othmanetanji.orderservice.entities.OrderItem;
 import net.othmanetanji.orderservice.services.OrderService;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,5 +44,11 @@ public class OrderController {
     @PutMapping("/{id}/status")
     public Order updateStatus(@PathVariable Long id, @RequestParam String status) {
         return orderService.updateOrderStatus(id, status);
+    }
+
+    // ➤ Récupérer les items d'une commande
+    @GetMapping("/{id}/items")
+    public List<OrderItem> getOrderItems(@PathVariable Long id) {
+        return orderService.getOrderItems(id);
     }
 }

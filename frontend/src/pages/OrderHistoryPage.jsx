@@ -147,15 +147,14 @@ const OrderHistoryPage = () => {
                       key={order.id}
                       className="card cursor-pointer hover:shadow-lg transition-shadow"
                       onClick={() => {
-                        setOrderId(order.id.toString());
-                        setSelectedOrderId(order.id);
-                        setRatingRestaurantId(order.restaurantId);
+                        navigate(`/orders/${order.id}`);
                       }}
                     >
                       <div className="flex items-center justify-between">
                         <div>
                           <h3 className="font-bold text-lg">Order #{order.id}</h3>
                           <p className="text-sm text-gray-600">Restaurant ID: {order.restaurantId}</p>
+                          <p className="text-sm text-gray-500 mt-1">Click to view details</p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
                           order.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' :

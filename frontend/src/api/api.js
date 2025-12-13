@@ -38,6 +38,7 @@ export const orderApi = {
   getById: (id) => api.get(`/orders/${id}`),
   getAll: () => api.get('/orders'),
   getByUser: (userId) => api.get(`/orders/user/${userId}`),
+  getOrderItems: (id) => api.get(`/orders/${id}/items`),
   updateStatus: (id, status) => api.put(`/orders/${id}/status?status=${status}`),
 };
 
