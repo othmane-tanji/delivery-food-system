@@ -11,6 +11,8 @@ import net.othmanetanji.userservice.util.JwtUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -53,6 +55,24 @@ public class UserService {
     public User getUserById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    public List<User> getDeliveryPersons() {
+        return userRepository.findByRole(Role.DELIVERY_PERSON);
+    }
+
+    public User registerDeliveryPerson(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
+
+        User user = new User();
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setName(request.getName());
+        user.setRole(Role.DELIVERY_PERSON);
+
+        return userRepository.save(user);
     }
 }
 

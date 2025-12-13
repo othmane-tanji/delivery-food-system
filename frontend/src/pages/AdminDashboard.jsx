@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, XCircle, Clock, Package } from 'lucide-react';
-import { orderApi } from '../api/api';
+import { CheckCircle, XCircle, Clock, Package, Truck } from 'lucide-react';
+import { orderApi, deliveryApi } from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import AssignDeliveryModal from '../components/AssignDeliveryModal';
 
 const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);
+  const [deliveries, setDeliveries] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -19,7 +23,26 @@ const AdminDashboard = () => {
   const fetchOrders = async () => {
     try {
       const response = await orderApi.getAll();
-      setOrders(response.data);
+      const ordersData = response.data;
+      setOrders(ordersData);
+      
+      // Fetch delivery info for each order
+      const deliveryPromises = ordersData.map(async (order) => {
+        try {
+          const deliveryResponse = await deliveryApi.getByOrderId(order.id);
+          return { orderId: order.id, delivery: deliveryResponse.data };
+        } catch (err) {
+          console.error(`Failed to fetch delivery for order ${order.id}:`, err);
+          return { orderId: order.id, delivery: null };
+        }
+      });
+      
+      const deliveryResults = await Promise.all(deliveryPromises);
+      const deliveryMap = {};
+      deliveryResults.forEach(({ orderId, delivery }) => {
+        deliveryMap[orderId] = delivery;
+      });
+      setDeliveries(deliveryMap);
     } catch (err) {
       setError('Failed to load orders');
     } finally {
@@ -34,6 +57,17 @@ const AdminDashboard = () => {
     } catch (err) {
       alert('Failed to update order status');
     }
+  };
+
+  const handleAssignDelivery = (orderId) => {
+    setSelectedOrderId(orderId);
+    setShowAssignModal(true);
+  };
+
+  const handleAssignmentSuccess = () => {
+    setShowAssignModal(false);
+    setSelectedOrderId(null);
+    fetchOrders(); // Refresh to show updated status
   };
 
   const getStatusIcon = (status) => {
@@ -135,6 +169,17 @@ const AdminDashboard = () => {
                   </div>
                 </div>
 
+                {deliveries[order.id] && deliveries[order.id].deliveryPersonName && (
+                  <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+                    <p className="text-sm">
+                      <span className="font-semibold">Delivery Person:</span> {deliveries[order.id].deliveryPersonName}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      Status: {deliveries[order.id].status}
+                    </p>
+                  </div>
+                )}
+
                 {order.status === 'PENDING' && (
                   <div className="flex gap-3 pt-4 border-t">
                     <button
@@ -153,9 +198,32 @@ const AdminDashboard = () => {
                     </button>
                   </div>
                 )}
+
+                {order.status === 'ACCEPTED' && !deliveries[order.id]?.deliveryPersonId && (
+                  <div className="pt-4 border-t">
+                    <button
+                      onClick={() => handleAssignDelivery(order.id)}
+                      className="btn-primary flex items-center gap-2"
+                    >
+                      <Truck className="w-4 h-4" />
+                      Assign Delivery Person
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
+        )}
+
+        {showAssignModal && (
+          <AssignDeliveryModal
+            orderId={selectedOrderId}
+            onClose={() => {
+              setShowAssignModal(false);
+              setSelectedOrderId(null);
+            }}
+            onSuccess={handleAssignmentSuccess}
+          />
         )}
       </main>
     </div>

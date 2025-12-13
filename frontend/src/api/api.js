@@ -40,13 +40,18 @@ export const orderApi = {
   getByUser: (userId) => api.get(`/orders/user/${userId}`),
   getOrderItems: (id) => api.get(`/orders/${id}/items`),
   updateStatus: (id, status) => api.put(`/orders/${id}/status?status=${status}`),
+  assignDeliveryPerson: (id, request) => api.put(`/orders/${id}/assign-delivery`, request),
 };
 
 // Delivery APIs
 export const deliveryApi = {
   create: (delivery) => api.post('/deliveries', delivery),
   getById: (id) => api.get(`/deliveries/${id}`),
+  getByOrderId: (orderId) => api.get(`/deliveries/order/${orderId}`),
   updateStatus: (id, status) => api.put(`/deliveries/${id}/status/${status}`),
+  assignDeliveryPerson: (orderId, request) => api.put(`/deliveries/order/${orderId}/assign`, request),
+  getByPerson: (personId) => api.get(`/deliveries/person/${personId}`),
+  getUnassigned: () => api.get('/deliveries/unassigned'),
   estimateTime: (origin, destination) => 
     api.get('/deliveries/estimate', { params: { origin, destination } }),
 };
@@ -61,6 +66,8 @@ export const ratingApi = {
 export const authApi = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
+  getDeliveryPersons: () => api.get('/auth/delivery-persons'),
+  registerDeliveryPerson: (data) => api.post('/auth/register-delivery-person', data),
 };
 
 export default api;

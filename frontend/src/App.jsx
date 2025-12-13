@@ -10,6 +10,7 @@ import OrderDetailsPage from './pages/OrderDetailsPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminDashboard from './pages/AdminDashboard';
+import DeliveryPersonDashboard from './pages/DeliveryPersonDashboard';
 
 function App() {
   return (
@@ -42,6 +43,14 @@ function App() {
               element={
                 <ProtectedRoute requireAdmin={true}>
                   <AdminDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/delivery" 
+              element={
+                <ProtectedRoute>
+                  <DeliveryPersonDashboard />
                 </ProtectedRoute>
               } 
             />

@@ -81,6 +81,10 @@ export const AuthProvider = ({ children }) => {
     return user?.role === 'ADMIN';
   };
 
+  const isDeliveryPerson = () => {
+    return user?.role === 'DELIVERY_PERSON';
+  };
+
   const getToken = () => {
     return localStorage.getItem('token');
   };
@@ -94,6 +98,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         isAdmin,
+        isDeliveryPerson,
         getToken,
         isAuthenticated: !!user,
       }}

@@ -51,4 +51,10 @@ public class OrderController {
     public List<OrderItem> getOrderItems(@PathVariable Long id) {
         return orderService.getOrderItems(id);
     }
+
+    // ➤ Assigner un livreur à une commande (Admin)
+    @PutMapping("/{id}/assign-delivery")
+    public Order assignDeliveryPerson(@PathVariable Long id, @RequestBody net.othmanetanji.orderservice.dto.AssignDeliveryDTO request) {
+        return orderService.assignDeliveryPerson(id, request);
+    }
 }

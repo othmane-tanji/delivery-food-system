@@ -129,6 +129,12 @@ const OrderTracking = ({ orderId }) => {
             <p className="font-semibold">{order.userId}</p>
           </div>
         )}
+        {delivery?.deliveryPersonName && (
+          <div>
+            <span className="text-sm text-gray-600">Delivery Person:</span>
+            <p className="font-semibold">{delivery.deliveryPersonName}</p>
+          </div>
+        )}
       </div>
 
       {delivery ? (

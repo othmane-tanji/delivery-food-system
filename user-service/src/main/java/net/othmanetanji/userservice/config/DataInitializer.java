@@ -29,6 +29,19 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("   Email: admin@fooddelivery.com");
             System.out.println("   Password: admin123");
         }
+
+        // Create default delivery person if it doesn't exist
+        if (!userRepository.existsByEmail("delivery@fooddelivery.com")) {
+            User deliveryPerson = new User();
+            deliveryPerson.setEmail("delivery@fooddelivery.com");
+            deliveryPerson.setPassword(passwordEncoder.encode("delivery123"));
+            deliveryPerson.setName("Delivery Person");
+            deliveryPerson.setRole(Role.DELIVERY_PERSON);
+            userRepository.save(deliveryPerson);
+            System.out.println("✅ Default delivery person created:");
+            System.out.println("   Email: delivery@fooddelivery.com");
+            System.out.println("   Password: delivery123");
+        }
     }
 }
 

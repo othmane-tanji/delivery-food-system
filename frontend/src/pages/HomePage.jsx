@@ -12,7 +12,7 @@ const HomePage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [ratings, setRatings] = useState({});
-  const { user, isAuthenticated, logout, isAdmin } = useAuth();
+  const { user, isAuthenticated, logout, isAdmin, isDeliveryPerson } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -97,6 +97,14 @@ const HomePage = () => {
                       className="btn-primary text-sm"
                     >
                       Admin
+                    </button>
+                  )}
+                  {isDeliveryPerson() && (
+                    <button
+                      onClick={() => navigate('/delivery')}
+                      className="btn-primary text-sm"
+                    >
+                      Deliveries
                     </button>
                   )}
                   <button

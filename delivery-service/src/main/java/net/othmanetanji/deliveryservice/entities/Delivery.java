@@ -15,6 +15,7 @@ public class Delivery {
     private Long id;
 
     private Long orderId;
+    private Long deliveryPersonId; // User ID of the delivery person
     private String deliveryPersonName;
     private String status; // CREATED, PICKED_UP, DELIVERING, DELIVERED
     private String currentLocation;

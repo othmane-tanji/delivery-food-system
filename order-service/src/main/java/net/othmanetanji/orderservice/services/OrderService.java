@@ -1,8 +1,10 @@
 package net.othmanetanji.orderservice.services;
 
 import lombok.RequiredArgsConstructor;
+import net.othmanetanji.orderservice.clients.DeliveryClient;
 import net.othmanetanji.orderservice.clients.MenuItemDTO;
 import net.othmanetanji.orderservice.clients.RestaurantClient;
+import net.othmanetanji.orderservice.dto.AssignDeliveryDTO;
 import net.othmanetanji.orderservice.dto.CreateOrderRequest;
 import net.othmanetanji.orderservice.dto.OrderItemRequest;
 import net.othmanetanji.orderservice.entities.Order;
@@ -20,6 +22,7 @@ public class OrderService {
     private final OrderRepository orderRepo;
     private final OrderItemRepository itemRepo;
     private final RestaurantClient restaurantClient;
+    private final DeliveryClient deliveryClient;
 
     public Order createOrder(CreateOrderRequest request) {
 
@@ -69,5 +72,33 @@ public class OrderService {
 
     public List<OrderItem> getOrderItems(Long orderId) {
         return itemRepo.findByOrderId(orderId);
+    }
+
+    // ➤ Assigner un livreur à une commande
+    public Order assignDeliveryPerson(Long orderId, AssignDeliveryDTO request) {
+        Order order = orderRepo.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        
+        // Mettre à jour le statut de la commande à IN_DELIVERY
+        order.setStatus("IN_DELIVERY");
+        order = orderRepo.save(order);
+        
+        // Assigner le livreur à la livraison
+        try {
+            // Récupérer la livraison par orderId (on suppose qu'elle existe)
+            // On va utiliser un endpoint pour assigner
+            AssignDeliveryDTO assignRequest = new AssignDeliveryDTO();
+            assignRequest.setDeliveryPersonId(request.getDeliveryPersonId());
+            assignRequest.setDeliveryPersonName(request.getDeliveryPersonName());
+            
+            // Trouver la livraison par orderId et l'assigner
+            // Pour simplifier, on va créer un endpoint dans delivery-service qui prend orderId
+            deliveryClient.assignDeliveryPerson(orderId, assignRequest);
+        } catch (Exception e) {
+            // Si l'assignation échoue, on garde quand même le statut IN_DELIVERY
+            System.err.println("Failed to assign delivery person: " + e.getMessage());
+        }
+        
+        return order;
     }
 }
